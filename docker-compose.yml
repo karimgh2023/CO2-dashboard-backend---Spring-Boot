@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: co2-postgres
+    environment:
+      POSTGRES_DB: co2_dashboard
+      POSTGRES_USER: co2_user
+      POSTGRES_PASSWORD: co2_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - co2_pg_data:/var/lib/postgresql/data
+
+volumes:
+  co2_pg_data:
