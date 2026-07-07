@@ -20,7 +20,7 @@ Backend du **Dashboard d'analyse des emissions de CO2** pour le transport des em
 
 1. **File → Import…**
 2. **Maven → Existing Maven Projects** → **Next**
-3. **Root Directory** : `D:\Users\k2gh\OneDrive\Bureau\stage\co2-dashboard`
+3. **Root Directory** : `..\co2-dashboard`
 4. Cochez `pom.xml` → **Finish**
 5. Attendez la fin du telechargement Maven (barre de progression en bas a droite).
 
