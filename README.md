@@ -1,6 +1,6 @@
-# CO2 Dashboard — Backend Spring Boot
+# CO2 Dashboard - Backend Spring Boot
 
-Backend du **Dashboard d'Analyse des Emissions de CO2** pour le transport des employes.
+Backend du **Dashboard d'analyse des emissions de CO2** pour le transport des employes.
 
 ## Stack
 
@@ -12,7 +12,7 @@ Backend du **Dashboard d'Analyse des Emissions de CO2** pour le transport des em
 | Build | Maven |
 | IDE | **Eclipse** (Enterprise Java and Web Developers) |
 
-> Spring Boot 3 necessite Java 17+. Ce projet utilise Boot 2.7 pour rester compatible Java 8.
+> Spring Boot 3 necessite Java 17+. Ce projet utilise Spring Boot 2.7 pour garantir la compatibilite avec Java 8.
 
 ---
 
@@ -22,10 +22,10 @@ Backend du **Dashboard d'Analyse des Emissions de CO2** pour le transport des em
 2. **Maven → Existing Maven Projects** → **Next**
 3. **Root Directory** : `D:\Users\k2gh\OneDrive\Bureau\stage\co2-dashboard`
 4. Cochez `pom.xml` → **Finish**
-5. Attendez la fin du telechargement Maven (barre de progression en bas a droite)
+5. Attendez la fin du telechargement Maven (barre de progression en bas a droite).
 
 Si **Existing Maven Projects** n'apparait pas :
-- **Help → Eclipse Marketplace** → installez **m2e** (Maven Integration) → redemarrez Eclipse
+- **Help → Eclipse Marketplace** → installez **m2e** (Maven Integration) → redemarrez Eclipse.
 
 ---
 
@@ -42,14 +42,14 @@ Pour le projet :
 
 ---
 
-## 3. Installer Lombok dans Eclipse (obligatoire)
+## 3. Installer Lombok dans Eclipse (requis)
 
-Sans Lombok, vous aurez `builder() is undefined` au demarrage.
+Sans Lombok, l'erreur `builder() is undefined` peut apparaitre au demarrage.
 
 1. Telechargez https://projectlombok.org/download
 2. Lancez `lombok.jar` (double-clic ou `java -jar lombok.jar`)
 3. Selectionnez votre installation Eclipse → **Install / Update**
-4. **Quittez Eclipse completement** et rouvrez-le
+4. **Fermez completement Eclipse**, puis rouvrez-le.
 
 Puis activez le traitement des annotations :
 1. Clic droit projet → **Properties**
@@ -58,14 +58,14 @@ Puis activez le traitement des annotations :
 4. Cochez **Enable annotation processing** → **Apply**
 
 Enfin :
-- Clic droit projet → **Maven → Update Project…** → **Force Update** → OK
-- **Project → Clean…** → co2-dashboard
+- Clic droit projet → **Maven → Update Project…** → **Force Update** → OK.
+- **Project → Clean…** → co2-dashboard.
 
 ---
 
 ## 4. Installer et demarrer PostgreSQL
 
-### Option A — Docker (recommande)
+### Option A — Docker (recommandee)
 
 ```bash
 cd co2-dashboard
@@ -75,7 +75,7 @@ docker compose up -d
 ### Option B — PostgreSQL installe localement
 
 1. Installez PostgreSQL 15+ depuis https://www.postgresql.org/download/
-2. Creez la base et l'utilisateur (pgAdmin ou psql) :
+2. Creez la base et l'utilisateur (via pgAdmin ou `psql`) :
 
 ```sql
 CREATE DATABASE co2_dashboard;
@@ -98,7 +98,7 @@ GRANT ALL PRIVILEGES ON DATABASE co2_dashboard TO co2_user;
 3. Host `localhost`, port `5432`, database `co2_dashboard`, user/password
 4. **Test Connection** → **Finish**
 
-Les tables (`agencies`, `circuits`, `planning`, etc.) apparaissent apres le premier lancement de l'app.
+Les tables (`agencies`, `circuits`, `planning`, etc.) apparaissent apres le premier lancement de l'application.
 
 ---
 
@@ -111,8 +111,8 @@ Ou, si **Spring Tools** est installe (Eclipse Marketplace → "Spring Tools 4") 
 - Clic droit → **Run As → Spring Boot App**
 
 Au premier demarrage :
-- Hibernate cree les tables (`ddl-auto: update`)
-- Le **DataSeeder** insere les donnees de demonstration
+- Hibernate cree les tables (`ddl-auto: update`).
+- Le **DataSeeder** insere les donnees de demonstration.
 
 ### URLs
 
@@ -126,7 +126,7 @@ Au premier demarrage :
 
 ## 6. Tests
 
-Les tests utilisent H2 en memoire (pas besoin de PostgreSQL) :
+Les tests utilisent H2 en memoire (PostgreSQL n'est pas necessaire) :
 
 ```bash
 mvn test
@@ -143,7 +143,7 @@ Ou dans Eclipse : clic droit sur `Co2CalculationServiceTest` → **Run As → JU
 - Coefficients shifts (CRUD)
 
 ### Dashboard — `/api/dashboard`
-Filtres : `startDate`, `endDate`, `agencyId`, `circuitId`, `vehicleType`, `shift`
+Filtres disponibles : `startDate`, `endDate`, `agencyId`, `circuitId`, `vehicleType`, `shift`
 
 - `GET /kpis`
 - `GET /charts/emissions-by-circuit`
@@ -157,8 +157,8 @@ Filtres : `startDate`, `endDate`, `agencyId`, `circuitId`, `vehicleType`, `shift
 
 | Probleme | Solution |
 |----------|----------|
-| `Connection refused` PostgreSQL | `docker compose up -d` ou demarrez le service PostgreSQL |
-| `builder() is undefined` | Installez Lombok dans Eclipse + annotation processing + Clean |
-| `release version 17 not supported` | SDK du projet = Java 8 (pas Java 20) |
-| Erreurs Maven / dependances | Clic droit projet → Maven → Update Project (Force Update) |
-| Tables vides | Relancez l'app (seeder uniquement si `agencies` est vide) |
+| `Connection refused` PostgreSQL | `docker compose up -d` ou demarrez le service PostgreSQL. |
+| `builder() is undefined` | Installez Lombok dans Eclipse, activez l'annotation processing, puis faites un Clean. |
+| `release version 17 not supported` | Le SDK du projet doit etre configure en Java 8 (et non Java 20). |
+| Erreurs Maven / dependances | Clic droit projet → Maven → Update Project (Force Update). |
+| Tables vides | Relancez l'application (le seeder s'execute uniquement si `agencies` est vide). |
