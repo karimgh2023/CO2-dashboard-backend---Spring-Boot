@@ -1,5 +1,12 @@
 package com.transport.co2.service;
 
+import java.math.BigDecimal;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+
 import com.transport.co2.domain.entity.Planning;
 import com.transport.co2.domain.entity.ShiftCoefficient;
 import com.transport.co2.domain.entity.VehicleEmissionFactor;
@@ -8,12 +15,8 @@ import com.transport.co2.domain.enums.VehicleType;
 import com.transport.co2.dto.PlanningMetrics;
 import com.transport.co2.repository.ShiftCoefficientRepository;
 import com.transport.co2.repository.VehicleEmissionFactorRepository;
-import java.math.BigDecimal;
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.Optional;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -64,7 +67,7 @@ public class EmissionParameterService {
     }
 
     public Map<VehicleType, BigDecimal> getAllVehicleFactors() {
-        Map<VehicleType, BigDecimal> factors = new EnumMap<VehicleType, BigDecimal>(VehicleType.class);
+        Map<VehicleType, BigDecimal> factors = new EnumMap<>(VehicleType.class);
         for (VehicleEmissionFactor factor : vehicleEmissionFactorRepository.findAll()) {
             factors.put(factor.getVehicleType(), factor.getCo2FactorKgPerKm());
         }
@@ -72,7 +75,7 @@ public class EmissionParameterService {
     }
 
     public Map<Shift, BigDecimal> getAllShiftCoefficients() {
-        Map<Shift, BigDecimal> coefficients = new EnumMap<Shift, BigDecimal>(Shift.class);
+        Map<Shift, BigDecimal> coefficients = new EnumMap<>(Shift.class);
         for (ShiftCoefficient coefficient : shiftCoefficientRepository.findAll()) {
             coefficients.put(coefficient.getShift(), coefficient.getCoefficient());
         }

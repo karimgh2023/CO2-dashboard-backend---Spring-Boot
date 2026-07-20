@@ -1,5 +1,15 @@
 package com.transport.co2.config;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
 import com.transport.co2.domain.entity.Agency;
 import com.transport.co2.domain.entity.Circuit;
 import com.transport.co2.domain.entity.Planning;
@@ -14,15 +24,8 @@ import com.transport.co2.repository.PlanningRepository;
 import com.transport.co2.repository.ShiftCoefficientRepository;
 import com.transport.co2.repository.VehicleEmissionFactorRepository;
 import com.transport.co2.repository.VehicleRepository;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @RequiredArgsConstructor

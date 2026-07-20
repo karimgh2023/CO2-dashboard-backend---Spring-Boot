@@ -1,13 +1,15 @@
 package com.transport.co2.repository;
 
-import com.transport.co2.domain.entity.Planning;
-import com.transport.co2.domain.enums.Shift;
-import com.transport.co2.domain.enums.VehicleType;
 import java.time.LocalDate;
 import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import com.transport.co2.domain.entity.Planning;
+import com.transport.co2.domain.enums.Shift;
+import com.transport.co2.domain.enums.VehicleType;
 
 public interface PlanningRepository extends JpaRepository<Planning, Long> {
 

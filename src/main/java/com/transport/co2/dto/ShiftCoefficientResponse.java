@@ -1,7 +1,9 @@
 package com.transport.co2.dto;
 
-import com.transport.co2.domain.enums.Shift;
 import java.math.BigDecimal;
+
+import com.transport.co2.domain.enums.Shift;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

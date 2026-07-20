@@ -1,5 +1,13 @@
 package com.transport.co2.service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import javax.persistence.EntityNotFoundException;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.transport.co2.domain.entity.ShiftCoefficient;
 import com.transport.co2.domain.entity.VehicleEmissionFactor;
 import com.transport.co2.domain.enums.Shift;
@@ -10,12 +18,8 @@ import com.transport.co2.dto.VehicleEmissionFactorRequest;
 import com.transport.co2.dto.VehicleEmissionFactorResponse;
 import com.transport.co2.repository.ShiftCoefficientRepository;
 import com.transport.co2.repository.VehicleEmissionFactorRepository;
-import javax.persistence.EntityNotFoundException;
-import java.util.List;
-import java.util.stream.Collectors;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor

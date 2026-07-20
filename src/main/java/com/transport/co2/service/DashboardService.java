@@ -1,13 +1,5 @@
 package com.transport.co2.service;
 
-import com.transport.co2.domain.entity.Planning;
-import com.transport.co2.dto.ChartDataPointDto;
-import com.transport.co2.dto.ChartResponse;
-import com.transport.co2.dto.DashboardFilterRequest;
-import com.transport.co2.dto.DashboardKpiResponse;
-import com.transport.co2.dto.KpiCardDto;
-import com.transport.co2.dto.PlanningMetrics;
-import com.transport.co2.repository.PlanningRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -20,9 +12,20 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.transport.co2.domain.entity.Planning;
+import com.transport.co2.dto.ChartDataPointDto;
+import com.transport.co2.dto.ChartResponse;
+import com.transport.co2.dto.DashboardFilterRequest;
+import com.transport.co2.dto.DashboardKpiResponse;
+import com.transport.co2.dto.KpiCardDto;
+import com.transport.co2.dto.PlanningMetrics;
+import com.transport.co2.repository.PlanningRepository;
+
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -126,7 +129,7 @@ public class DashboardService {
                 .shift(resolved.getShift())
                 .build();
 
-        Map<YearMonth, BigDecimal> byMonth = new LinkedHashMap<YearMonth, BigDecimal>();
+        Map<YearMonth, BigDecimal> byMonth = new LinkedHashMap<>();
         for (int i = 0; i < 6; i++) {
             YearMonth month = YearMonth.from(rangeStart).plusMonths(i);
             byMonth.put(month, BigDecimal.ZERO);

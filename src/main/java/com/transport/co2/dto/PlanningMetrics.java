@@ -1,7 +1,9 @@
 package com.transport.co2.dto;
 
-import com.transport.co2.domain.entity.Planning;
 import java.math.BigDecimal;
+
+import com.transport.co2.domain.entity.Planning;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

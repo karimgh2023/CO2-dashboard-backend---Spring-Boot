@@ -1,10 +1,13 @@
 package com.transport.co2.dto;
 
-import com.transport.co2.domain.enums.Shift;
+import java.math.BigDecimal;
+
 import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
-import java.math.BigDecimal;
+
+import com.transport.co2.domain.enums.Shift;
+
 import lombok.Getter;
 import lombok.Setter;
 

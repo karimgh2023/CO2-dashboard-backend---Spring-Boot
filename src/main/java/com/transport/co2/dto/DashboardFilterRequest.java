@@ -1,12 +1,15 @@
 package com.transport.co2.dto;
 
+import java.time.LocalDate;
+
+import org.springframework.format.annotation.DateTimeFormat;
+
 import com.transport.co2.domain.enums.Shift;
 import com.transport.co2.domain.enums.VehicleType;
-import java.time.LocalDate;
+
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.format.annotation.DateTimeFormat;
 
 @Getter
 @Setter
