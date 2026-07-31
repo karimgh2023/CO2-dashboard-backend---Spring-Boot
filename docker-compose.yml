@@ -1,15 +1,14 @@
 services:
-  postgres:
-    image: postgres:15
-    container_name: co2-postgres
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: co2-ltrms-sqlserver
     environment:
-      POSTGRES_DB: co2_dashboard
-      POSTGRES_USER: co2_user
-      POSTGRES_PASSWORD: co2_password
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Co2Dashboard@123"
     ports:
-      - "5432:5432"
+      - "1433:1433"
     volumes:
-      - co2_pg_data:/var/lib/postgresql/data
+      - co2_sqlserver_data:/var/opt/mssql
 
 volumes:
-  co2_pg_data:
+  co2_sqlserver_data:

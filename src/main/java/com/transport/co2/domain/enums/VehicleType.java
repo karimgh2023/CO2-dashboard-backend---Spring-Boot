@@ -1,8 +1,8 @@
 package com.transport.co2.domain.enums;
 
 public enum VehicleType {
-    BUS_35("Bus 35 places", 35),
-    BUS_50("Bus 50 places", 50);
+    STANDARD_BUS("Bus standard", 50),
+    MINI_BUS("Minibus", 20);
 
     private final String label;
     private final int defaultCapacity;

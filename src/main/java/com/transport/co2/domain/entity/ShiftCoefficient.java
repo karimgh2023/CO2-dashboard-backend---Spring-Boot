@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "shift_coefficients")
+@Table(name = "co2_shift_coefficient")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -36,15 +36,15 @@ public class ShiftCoefficient {
     @Column(nullable = false, unique = true)
     private Shift shift;
 
-    @Column(nullable = false)
+    @Column(name = "traffic_condition", nullable = false)
     private String trafficCondition;
 
     @Column(nullable = false, precision = 6, scale = 2)
     private BigDecimal coefficient;
 
-    @Column(precision = 6, scale = 2)
+    @Column(name = "coefficient_min", precision = 6, scale = 2)
     private BigDecimal coefficientMin;
 
-    @Column(precision = 6, scale = 2)
+    @Column(name = "coefficient_max", precision = 6, scale = 2)
     private BigDecimal coefficientMax;
 }

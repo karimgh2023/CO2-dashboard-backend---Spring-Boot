@@ -16,14 +16,13 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.transport.co2.domain.entity.Planning;
+import com.transport.co2.domain.model.TripEmissionRecord;
 import com.transport.co2.dto.ChartDataPointDto;
 import com.transport.co2.dto.ChartResponse;
 import com.transport.co2.dto.DashboardFilterRequest;
 import com.transport.co2.dto.DashboardKpiResponse;
 import com.transport.co2.dto.KpiCardDto;
 import com.transport.co2.dto.PlanningMetrics;
-import com.transport.co2.repository.PlanningRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -31,7 +30,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DashboardService {
 
-    private final PlanningRepository planningRepository;
+    private final LtrmsPlanningService ltrmsPlanningService;
     private final EmissionParameterService emissionParameterService;
     private final Co2CalculationService co2CalculationService;
 
@@ -64,7 +63,7 @@ public class DashboardService {
         List<PlanningMetrics> metrics = loadMetrics(resolveFilter(filter));
         List<ChartDataPointDto> data = metrics.stream()
                 .collect(Collectors.groupingBy(
-                        m -> m.getPlanning().getCircuit().getName(),
+                        m -> m.getRecord().getRouteName(),
                         Collectors.reducing(BigDecimal.ZERO, PlanningMetrics::getCo2Kg, BigDecimal::add)))
                 .entrySet().stream()
                 .sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed())
@@ -79,7 +78,7 @@ public class DashboardService {
         List<PlanningMetrics> metrics = loadMetrics(resolveFilter(filter));
         List<ChartDataPointDto> data = metrics.stream()
                 .collect(Collectors.groupingBy(
-                        m -> m.getPlanning().getAgency().getName(),
+                        m -> m.getRecord().getAgencyName(),
                         Collectors.reducing(BigDecimal.ZERO, PlanningMetrics::getCo2Kg, BigDecimal::add)))
                 .entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
@@ -97,7 +96,7 @@ public class DashboardService {
 
         List<ChartDataPointDto> data = metrics.stream()
                 .collect(Collectors.groupingBy(
-                        m -> m.getPlanning().getShift(),
+                        m -> m.getRecord().getShift(),
                         Collectors.reducing(BigDecimal.ZERO, PlanningMetrics::getCo2Kg, BigDecimal::add)))
                 .entrySet().stream()
                 .sorted(Comparator.comparing(e -> e.getKey().name()))
@@ -136,9 +135,10 @@ public class DashboardService {
         }
 
         for (PlanningMetrics metric : loadMetrics(extended)) {
-            YearMonth month = YearMonth.from(metric.getPlanning().getPlanningDate());
-            BigDecimal current = byMonth.get(month);
-            byMonth.put(month, current.add(metric.getCo2Kg()));
+            YearMonth month = YearMonth.from(metric.getRecord().getTripDate());
+            if (byMonth.containsKey(month)) {
+                byMonth.put(month, byMonth.get(month).add(metric.getCo2Kg()));
+            }
         }
 
         List<ChartDataPointDto> data = byMonth.entrySet().stream()
@@ -152,15 +152,9 @@ public class DashboardService {
     }
 
     private List<PlanningMetrics> loadMetrics(DashboardFilterRequest filter) {
-        List<Planning> planningRecords = planningRepository.findFiltered(
-                filter.getStartDate(),
-                filter.getEndDate(),
-                filter.getAgencyId(),
-                filter.getCircuitId(),
-                filter.getVehicleType(),
-                filter.getShift());
-        return planningRecords.stream()
-                .map(emissionParameterService::computeMetrics)
+        List<TripEmissionRecord> records = ltrmsPlanningService.findTripRecords(filter);
+        return records.stream()
+                .map(record -> emissionParameterService.computeMetrics(record, filter.getVehicleType()))
                 .collect(Collectors.toList());
     }
 
@@ -168,7 +162,7 @@ public class DashboardService {
         if (filter != null && filter.getStartDate() != null && filter.getEndDate() != null) {
             return filter;
         }
-        return DashboardFilterRequest.defaultMonth(LocalDate.of(2025, 5, 31));
+        return DashboardFilterRequest.defaultMonth(LocalDate.of(2026, 9, 30));
     }
 
     private DashboardFilterRequest previousPeriodFilter(DashboardFilterRequest current) {
@@ -200,7 +194,7 @@ public class DashboardService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .divide(BigDecimal.valueOf(metrics.size()), 2, RoundingMode.HALF_UP);
         int totalEmployees = metrics.stream()
-                .mapToInt(m -> m.getPlanning().getEmployeeCount())
+                .mapToInt(m -> m.getRecord().getEmployeeCount())
                 .sum();
         BigDecimal co2PerKm = totalDistance.compareTo(BigDecimal.ZERO) == 0
                 ? BigDecimal.ZERO

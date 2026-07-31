@@ -7,11 +7,11 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import com.transport.co2.domain.entity.Planning;
 import com.transport.co2.domain.entity.ShiftCoefficient;
 import com.transport.co2.domain.entity.VehicleEmissionFactor;
 import com.transport.co2.domain.enums.Shift;
 import com.transport.co2.domain.enums.VehicleType;
+import com.transport.co2.domain.model.TripEmissionRecord;
 import com.transport.co2.dto.PlanningMetrics;
 import com.transport.co2.repository.ShiftCoefficientRepository;
 import com.transport.co2.repository.VehicleEmissionFactorRepository;
@@ -45,20 +45,58 @@ public class EmissionParameterService {
                         "Coefficient shift manquant pour: " + shift));
     }
 
-    public PlanningMetrics computeMetrics(Planning planning) {
-        BigDecimal distanceKm = planning.getCircuit().getTotalDistanceKm();
-        BigDecimal vehicleFactor = getVehicleFactor(planning.getVehicleType());
-        BigDecimal shiftCoefficient = getShiftCoefficient(planning.getShift());
-        int capacity = planning.getVehicleType().getDefaultCapacity();
+    public PlanningMetrics computeMetrics(TripEmissionRecord record) {
+        return computeMetrics(record, null);
+    }
 
-        BigDecimal co2Kg = co2CalculationService.calculateCo2Kg(distanceKm, vehicleFactor, shiftCoefficient);
-        BigDecimal fillRate = co2CalculationService.calculateFillRatePercent(planning.getEmployeeCount(), capacity);
-        BigDecimal co2PerEmployee = co2CalculationService.calculateCo2PerEmployee(co2Kg, planning.getEmployeeCount());
-        BigDecimal durationHours = co2CalculationService.minutesToHours(planning.getDurationMinutes());
-        BigDecimal efficiencyScore = co2CalculationService.calculateEfficiencyScore(fillRate, co2Kg, durationHours);
+    public PlanningMetrics computeMetrics(TripEmissionRecord record, VehicleType vehicleTypeFilter) {
+        if (record.getShift() == null) {
+            throw new IllegalArgumentException("Shift LTRMS inconnu pour l'enregistrement " + record.getId());
+        }
+
+        BigDecimal distanceKm = record.getDistanceKm();
+        BigDecimal shiftCoefficient = getShiftCoefficient(record.getShift());
+
+        int stdCount = record.getStandardBusCount();
+        int miniCount = record.getMiniBusCount();
+        if (vehicleTypeFilter == VehicleType.STANDARD_BUS) {
+            miniCount = 0;
+        } else if (vehicleTypeFilter == VehicleType.MINI_BUS) {
+            stdCount = 0;
+        }
+
+        BigDecimal standardFactor = getVehicleFactor(VehicleType.STANDARD_BUS);
+        BigDecimal miniFactor = getVehicleFactor(VehicleType.MINI_BUS);
+
+        BigDecimal co2Kg = co2CalculationService.calculateCo2KgMultiBus(
+                distanceKm,
+                shiftCoefficient,
+                stdCount,
+                standardFactor,
+                miniCount,
+                miniFactor);
+
+        int capacity = stdCount * VehicleType.STANDARD_BUS.getDefaultCapacity()
+                + miniCount * VehicleType.MINI_BUS.getDefaultCapacity();
+        if (capacity <= 0) {
+            capacity = record.getTotalCapacity();
+        }
+
+        BigDecimal fillRate = capacity > 0
+                ? co2CalculationService.calculateFillRatePercent(record.getEmployeeCount(), capacity)
+                : BigDecimal.ZERO;
+
+        BigDecimal co2PerEmployee = record.getEmployeeCount() > 0
+                ? co2CalculationService.calculateCo2PerEmployee(co2Kg, record.getEmployeeCount())
+                : BigDecimal.ZERO;
+
+        BigDecimal durationHours = co2CalculationService.minutesToHours(record.getShift().getDurationMinutes());
+        BigDecimal efficiencyScore = co2Kg.compareTo(BigDecimal.ZERO) > 0
+                ? co2CalculationService.calculateEfficiencyScore(fillRate, co2Kg, durationHours)
+                : BigDecimal.ZERO;
 
         return new PlanningMetrics(
-                planning,
+                record,
                 distanceKm,
                 co2Kg,
                 fillRate,

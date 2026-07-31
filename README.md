@@ -8,7 +8,7 @@ Backend du **Dashboard d'analyse des emissions de CO2** pour le transport des em
 |-----------|---------|
 | Java | **8** |
 | Spring Boot | 2.7.18 |
-| Base de donnees | **PostgreSQL** |
+| Base de donnees | **SQL Server (LTRMS)** |
 | Build | Maven |
 | IDE | **Eclipse** (Enterprise Java and Web Developers) |
 
@@ -63,7 +63,7 @@ Enfin :
 
 ---
 
-## 4. Installer et demarrer PostgreSQL
+## 4. Installer et demarrer SQL Server (LTRMS)
 
 ### Option A — Docker (recommandee)
 
@@ -72,33 +72,38 @@ cd co2-dashboard
 docker compose up -d
 ```
 
-### Option B — PostgreSQL installe localement
+Attendez que SQL Server soit pret (~30 s), puis restaurez le dump LTRMS :
 
-1. Installez PostgreSQL 15+ depuis https://www.postgresql.org/download/
-2. Creez la base et l'utilisateur (via pgAdmin ou `psql`) :
+1. Copiez `ltrms_db.sql` sur la machine (fourni par l'employeur).
+2. Restaurez le script via **Azure Data Studio**, **SSMS** ou `sqlcmd` (le dump cree la base `ltrms_db`) :
 
-```sql
-CREATE DATABASE co2_dashboard;
-CREATE USER co2_user WITH PASSWORD 'co2_password';
-GRANT ALL PRIVILEGES ON DATABASE co2_dashboard TO co2_user;
+```bash
+sqlcmd -S localhost,1433 -U sa -P "Co2Dashboard@123" -i ltrms_db.sql
 ```
+
+> Le fichier SQL peut prendre plusieurs minutes. Les tables LTRMS existantes ne sont pas modifiees par l'application ; seules les tables `co2_*` sont creees au demarrage.
+
+### Option B — SQL Server deja installe
+
+Utilisez une instance locale ou distante et restaurez `ltrms_db.sql` (base resultante : `ltrms_db`).
 
 ### Connexion (dans `application.yml`)
 
 | Parametre | Valeur |
 |-----------|--------|
-| URL | `jdbc:postgresql://localhost:5432/co2_dashboard` |
-| User | `co2_user` |
-| Password | `co2_password` |
+| URL | `jdbc:sqlserver://localhost:1433;databaseName=ltrms_db;encrypt=false;trustServerCertificate=true` |
+| User | `sa` |
+| Password | `Co2Dashboard@123` (Docker) ou votre mot de passe SA |
 
-### Voir les tables dans Eclipse (optionnel)
+### Donnees lues par le dashboard
 
-1. **Window → Show View → Other… → Data Management → Data Source Explorer**
-2. Clic droit **Databases** → **New… → PostgreSQL**
-3. Host `localhost`, port `5432`, database `co2_dashboard`, user/password
-4. **Test Connection** → **Finish**
+| LTRMS | Usage CO2 |
+|-------|-----------|
+| `agency` | Agences (filtres) |
+| `navigation_route` | Circuits (distance km) |
+| `daily_shift_plan_recap` | Planning agrege (bus std/mini, employes, shifts) |
 
-Les tables (`agencies`, `circuits`, `planning`, etc.) apparaissent apres le premier lancement de l'application.
+Tables **ajoutees** par le module CO2 : `co2_vehicle_emission_factor`, `co2_shift_coefficient`.
 
 ---
 
@@ -111,15 +116,17 @@ Ou, si **Spring Tools** est installe (Eclipse Marketplace → "Spring Tools 4") 
 - Clic droit → **Run As → Spring Boot App**
 
 Au premier demarrage :
-- Hibernate cree les tables (`ddl-auto: update`).
-- Le **DataSeeder** insere les donnees de demonstration.
+- Hibernate cree les tables CO2 (`co2_vehicle_emission_factor`, `co2_shift_coefficient`) si absentes.
+- Le **DataSeeder** insere les parametres CO2 par defaut si les tables CO2 sont vides.
+
+Periode de demonstration dans le dump : **septembre 2026** (`startDate=2026-09-01`, `endDate=2026-09-30`).
 
 ### URLs
 
 | URL | Description |
 |-----|-------------|
 | http://localhost:8080/swagger-ui.html | Documentation API |
-| http://localhost:8080/api/dashboard/kpis?startDate=2025-05-01&endDate=2025-05-31 | KPIs |
+| http://localhost:8080/api/dashboard/kpis?startDate=2026-09-01&endDate=2026-09-30 | KPIs |
 | http://localhost:8080/api/admin/co2/vehicle-factors | Facteurs vehicules |
 
 ---
@@ -157,8 +164,9 @@ Filtres disponibles : `startDate`, `endDate`, `agencyId`, `circuitId`, `vehicleT
 
 | Probleme | Solution |
 |----------|----------|
-| `Connection refused` PostgreSQL | `docker compose up -d` ou demarrez le service PostgreSQL. |
+| `Connection refused` SQL Server | `docker compose up -d` et attendez le demarrage du conteneur. |
 | `builder() is undefined` | Installez Lombok dans Eclipse, activez l'annotation processing, puis faites un Clean. |
 | `release version 17 not supported` | Le SDK du projet doit etre configure en Java 8 (et non Java 20). |
 | Erreurs Maven / dependances | Clic droit projet → Maven → Update Project (Force Update). |
-| Tables vides | Relancez l'application (le seeder s'execute uniquement si `agencies` est vide). |
+| Tables CO2 vides | Relancez l'application (seeder CO2 si `co2_vehicle_emission_factor` est vide). |
+| KPIs a zero | Verifiez la plage de dates (ex. sept. 2026) et que `daily_shift_plan_recap` contient des lignes. |

@@ -26,6 +26,25 @@ public class Co2CalculationService {
     }
 
     /**
+     * CO2 = distance x shiftCoeff x (stdBuses x stdFactor + miniBuses x miniFactor)
+     */
+    public BigDecimal calculateCo2KgMultiBus(
+            BigDecimal distanceKm,
+            BigDecimal shiftCoefficient,
+            int standardBusCount,
+            BigDecimal standardFactorKgPerKm,
+            int miniBusCount,
+            BigDecimal miniFactorKgPerKm) {
+        BigDecimal weightedFactor = standardFactorKgPerKm
+                .multiply(BigDecimal.valueOf(standardBusCount), MATH)
+                .add(miniFactorKgPerKm.multiply(BigDecimal.valueOf(miniBusCount), MATH), MATH);
+        return distanceKm
+                .multiply(weightedFactor, MATH)
+                .multiply(shiftCoefficient, MATH)
+                .setScale(DISPLAY_SCALE, RoundingMode.HALF_UP);
+    }
+
+    /**
      * Taux de remplissage = (Nombre d'employes / Capacite vehicule) x 100
      */
     public BigDecimal calculateFillRatePercent(int employeeCount, int vehicleCapacity) {

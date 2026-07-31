@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "vehicle_emission_factors")
+@Table(name = "co2_vehicle_emission_factor")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -33,10 +33,10 @@ public class VehicleEmissionFactor {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, unique = true)
+    @Column(name = "vehicle_type", nullable = false, unique = true)
     private VehicleType vehicleType;
 
-    @Column(nullable = false, precision = 6, scale = 2)
+    @Column(name = "co2factor_kg_per_km", nullable = false, precision = 6, scale = 2)
     private BigDecimal co2FactorKgPerKm;
 
     @Column(nullable = false)

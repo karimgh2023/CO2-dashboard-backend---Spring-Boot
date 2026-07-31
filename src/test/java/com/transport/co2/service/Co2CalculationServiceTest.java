@@ -38,6 +38,19 @@ class Co2CalculationServiceTest {
     }
 
     @Test
+    void calculateCo2KgMultiBus_mixedFleet() {
+        BigDecimal result = service.calculateCo2KgMultiBus(
+                new BigDecimal("50"),
+                new BigDecimal("1.125"),
+                2,
+                new BigDecimal("1.20"),
+                1,
+                new BigDecimal("0.95"));
+
+        assertThat(result).isEqualByComparingTo("165.3750");
+    }
+
+    @Test
     void calculateFillRatePercent() {
         BigDecimal result = service.calculateFillRatePercent(26, 35);
         assertThat(result).isEqualByComparingTo("74.29");
