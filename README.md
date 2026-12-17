@@ -72,13 +72,15 @@ cd co2-dashboard
 docker compose up -d
 ```
 
+Avant de lancer Docker, creez un fichier `.env` a la racine (il n'est pas versionne) en copiant `.env.example`, et choisissez un mot de passe SA (8 caracteres minimum, majuscule, minuscule, chiffre et symbole). Docker Compose et Spring Boot lisent la meme variable `DB_PASSWORD` (sous Windows PowerShell pour Spring : `$env:DB_PASSWORD="..."`).
+
 Attendez que SQL Server soit pret (~30 s), puis restaurez le dump LTRMS :
 
 1. Copiez `ltrms_db.sql` sur la machine (fourni par l'employeur).
 2. Restaurez le script via **Azure Data Studio**, **SSMS** ou `sqlcmd` (le dump cree la base `ltrms_db`) :
 
 ```bash
-sqlcmd -S localhost,1433 -U sa -P "Co2Dashboard@123" -i ltrms_db.sql
+sqlcmd -S localhost,1433 -U sa -P "$DB_PASSWORD" -i ltrms_db.sql
 ```
 
 > Le fichier SQL peut prendre plusieurs minutes. Les tables LTRMS existantes ne sont pas modifiees par l'application ; seules les tables `co2_*` sont creees au demarrage.
@@ -93,7 +95,7 @@ Utilisez une instance locale ou distante et restaurez `ltrms_db.sql` (base resul
 |-----------|--------|
 | URL | `jdbc:sqlserver://localhost:1433;databaseName=ltrms_db;encrypt=false;trustServerCertificate=true` |
 | User | `sa` |
-| Password | `Co2Dashboard@123` (Docker) ou votre mot de passe SA |
+| Password | variable d'environnement `DB_PASSWORD` |
 
 ### Donnees lues par le dashboard
 
